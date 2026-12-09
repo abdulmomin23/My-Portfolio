@@ -20,6 +20,7 @@ const orbitSkills = ["Python", "FastAPI", "Next.js", "TypeScript", "PostgreSQL",
   .filter((skill) => skill !== undefined);
 
 const birdColors = ["#f15b2a", "#d63384", "#4776e6", "#16a085", "#8f57d6"];
+const publicAsset = (path) => `${process.env.NEXT_PUBLIC_BASE_PATH || ""}${path}`;
 
 function SocialIcon({ type }) {
   if (type === "github") {
@@ -340,7 +341,7 @@ export default function Home() {
             </p>
             <div className="hero-actions">
               <a className="primary-button" href="#projects">View selected work <b>↓</b></a>
-              <a className="text-button" href="/MD_ABDUL_MOMIN_Professional_CV.pdf" download>
+              <a className="text-button" href={publicAsset("/MD_ABDUL_MOMIN_Professional_CV.pdf")} download>
                 Download CV <b>↗</b>
               </a>
             </div>
@@ -375,7 +376,7 @@ export default function Home() {
                 })}
               </div>
               <div className="portrait-frame">
-                <img src="/profile-cutout.png" alt="Md Abdul Momin" />
+                <img src={publicAsset("/profile-cutout.png")} alt="Md Abdul Momin" />
               </div>
             </div>
             <div className="portrait-caption">
@@ -471,7 +472,7 @@ export default function Home() {
               <time>2022 — 2026</time>
               <div className="timeline-logos">
                 <a className="timeline-logo" href="https://daffodilvarsity.edu.bd/" target="_blank" rel="noreferrer" aria-label="Daffodil International University website">
-                  <img src="/diu-logo.svg" alt="Daffodil International University logo" loading="lazy" />
+                  <img src={publicAsset("/diu-logo.svg")} alt="Daffodil International University logo" loading="lazy" />
                 </a>
               </div>
               <div><h3>BSc. Software Engineering</h3><p>Daffodil International University · Dhaka</p></div>
@@ -481,10 +482,10 @@ export default function Home() {
               <time>2022 — 2026</time>
               <div className="timeline-logos">
                 <a className="timeline-logo timeline-logo-army" href="https://www.army.mil.bd/" target="_blank" rel="noreferrer" aria-label="Bangladesh Army website">
-                  <img src="/bangladesh-army-logo.png" alt="Bangladesh Army logo" loading="lazy" />
+                  <img src={publicAsset("/bangladesh-army-logo.png")} alt="Bangladesh Army logo" loading="lazy" />
                 </a>
                 <a className="timeline-logo timeline-logo-bncc" href="https://commons.wikimedia.org/wiki/File:Bncc_logo.png" target="_blank" rel="noreferrer" aria-label="BNCC logo source">
-                  <img src="/bncc-logo.png" alt="Bangladesh National Cadet Corps logo" loading="lazy" />
+                  <img src={publicAsset("/bncc-logo.png")} alt="Bangladesh National Cadet Corps logo" loading="lazy" />
                 </a>
               </div>
               <div><h3>Cadet Corporal & Quartermaster</h3><p>Bangladesh National Cadet Corps · BNCC (Army Wing)</p></div>
@@ -494,7 +495,7 @@ export default function Home() {
               <time>2020 — 2021</time>
               <div className="timeline-logos">
                 <a className="timeline-logo" href="https://nokrekit.com/" target="_blank" rel="noreferrer" aria-label="Nokrek IT Institute website">
-                  <img src="/nokrek-logo.png" alt="Nokrek IT Institute logo" loading="lazy" />
+                  <img src={publicAsset("/nokrek-logo.png")} alt="Nokrek IT Institute logo" loading="lazy" />
                 </a>
               </div>
               <div><h3>Professional Graphics Designer</h3><p>Nokrek IT Institute</p></div>
