@@ -19,6 +19,8 @@ const orbitSkills = ["Python", "FastAPI", "Next.js", "TypeScript", "PostgreSQL",
   .map((name) => skillItems.find((skill) => skill.name === name))
   .filter((skill) => skill !== undefined);
 
+const birdColors = ["#f15b2a", "#d63384", "#4776e6", "#16a085", "#8f57d6"];
+
 function SocialIcon({ type }) {
   if (type === "github") {
     return (
@@ -98,25 +100,87 @@ export default function Home() {
     setTheme(initialTheme);
     document.documentElement.dataset.theme = initialTheme;
 
-    let lastTrace = 0;
-    let particleIndex = 0;
-    const particles = ["✦", "·", "✧", "＋"];
-    const handlePointer = (event) => {
-      if (window.matchMedia("(pointer: coarse)").matches) return;
+    let lastParticle = 0;
+    const particleTimers = new Set();
+    const coarsePointer = window.matchMedia("(pointer: coarse)");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const createParticle = (isDark, x, y, burst = null) => {
+      const particle = document.createElement("span");
+      particle.className = `${isDark ? "cursor-firefly" : "cursor-bird"}${burst ? " click-burst-particle" : ""}`;
+      particle.setAttribute("aria-hidden", "true");
+      particle.style.left = `${x}px`;
+      particle.style.top = `${y}px`;
+      if (!isDark) {
+        particle.style.setProperty("--bird-color", birdColors[Math.floor(Math.random() * birdColors.length)]);
+      }
 
+      if (burst) {
+        particle.style.setProperty("--burst-x", `${burst.x}px`);
+        particle.style.setProperty("--burst-y", `${burst.y}px`);
+        particle.style.setProperty("--burst-turn", `${Math.random() * 100 - 50}deg`);
+      } else {
+        particle.style.setProperty("--flight-x", `${Math.random() * 60 - 30}px`);
+        particle.style.setProperty(
+          "--flight-y",
+          isDark ? `${Math.random() * 52 - 38}px` : `${-(40 + Math.random() * 45)}px`
+        );
+        particle.style.setProperty("--flight-turn", `${Math.random() * 50 - 25}deg`);
+      }
+
+      if (!isDark) {
+        const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        const silhouette = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        icon.setAttribute("viewBox", "0 0 24 16");
+        silhouette.setAttribute(
+          "d",
+          "M1 10c3-6 7-7 11 0 4-7 8-6 11 0-5-2-8-1-11 3-3-4-6-5-11-3Z"
+        );
+        icon.appendChild(silhouette);
+        particle.appendChild(icon);
+      }
+
+      document.body.appendChild(particle);
+      const timer = window.setTimeout(() => {
+        particle.remove();
+        particleTimers.delete(timer);
+      }, burst ? 1200 : isDark ? 1900 : 1600);
+      particleTimers.add(timer);
+    };
+    const createClickBurst = (control, event) => {
+      if (reducedMotion.matches) return;
+
+      const bounds = control.getBoundingClientRect();
+      const x = event.detail === 0 ? bounds.left + bounds.width / 2 : event.clientX;
+      const y = event.detail === 0 ? bounds.top + bounds.height / 2 : event.clientY;
+      const isDark = document.documentElement.dataset.theme === "dark";
+      const particleCount = 22;
+
+      for (let index = 0; index < particleCount; index += 1) {
+        const angle = (index / particleCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.2;
+        const distance = 70 + Math.random() * 90;
+        createParticle(isDark, x, y, {
+          x: Math.cos(angle) * distance,
+          y: Math.sin(angle) * distance,
+        });
+      }
+    };
+    const handleControlClick = (event) => {
+      if (!(event.target instanceof Element)) return;
+      const control = event.target.closest("a, button");
+      if (control) createClickBurst(control, event);
+    };
+    const handlePointer = (event) => {
+      if (coarsePointer.matches || reducedMotion.matches) return;
+
+      const root = document.documentElement;
+      root.style.setProperty("--cursor-x", `${event.clientX}px`);
+      root.style.setProperty("--cursor-y", `${event.clientY}px`);
+      const isDark = root.dataset.theme === "dark";
       const now = Date.now();
-      if (now - lastTrace < 75) return;
-      lastTrace = now;
-      const trace = document.createElement("span");
-      trace.className = "cursor-trace";
-      trace.textContent = particles[particleIndex % particles.length];
-      trace.style.setProperty("--particle-angle", `${Math.random() * 100 - 50}deg`);
-      trace.style.setProperty("--particle-shift", `${Math.random() * 50 - 25}px`);
-      particleIndex += 1;
-      trace.style.left = `${event.clientX}px`;
-      trace.style.top = `${event.clientY}px`;
-      document.body.appendChild(trace);
-      window.setTimeout(() => trace.remove(), 800);
+      if (now - lastParticle < (isDark ? 180 : 120)) return;
+      lastParticle = now;
+
+      createParticle(isDark, event.clientX, event.clientY);
     };
     const handleScroll = () => {
       const progress = Math.min(window.scrollY / Math.max(document.body.scrollHeight - window.innerHeight, 1), 1);
@@ -124,6 +188,7 @@ export default function Home() {
     };
     window.addEventListener("pointermove", handlePointer);
     window.addEventListener("scroll", handleScroll, { passive: true });
+    document.addEventListener("click", handleControlClick, true);
     handleScroll();
 
     const revealObserver = new IntersectionObserver(
@@ -184,12 +249,17 @@ export default function Home() {
     return () => {
       revealObserver.disconnect();
       sectionObserver.disconnect();
+      particleTimers.forEach((timer) => window.clearTimeout(timer));
+      document.querySelectorAll(".cursor-bird, .cursor-firefly").forEach((particle) => particle.remove());
+      document.documentElement.style.removeProperty("--cursor-x");
+      document.documentElement.style.removeProperty("--cursor-y");
       tiltCards.forEach((card) => {
         card.removeEventListener("pointermove", handleTiltMove);
         card.removeEventListener("pointerleave", resetTilt);
       });
       window.removeEventListener("pointermove", handlePointer);
       window.removeEventListener("scroll", handleScroll);
+      document.removeEventListener("click", handleControlClick, true);
     };
   }, []);
 
@@ -203,6 +273,7 @@ export default function Home() {
 
   return (
     <>
+      <div className="cursor-glow" aria-hidden="true" />
       <div className="dev-grid" aria-hidden="true">
         <span className="grid-code code-a">&lt;main /&gt;</span>
         <span className="grid-code code-b">const idea = build();</span>
