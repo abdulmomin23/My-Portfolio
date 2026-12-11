@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const skillItems = [
   { name: "Python", icon: "python/python-original.svg" },
@@ -21,8 +21,23 @@ const orbitSkills = ["Python", "FastAPI", "Next.js", "TypeScript", "PostgreSQL",
 
 const birdColors = ["#f15b2a", "#d63384", "#4776e6", "#16a085", "#8f57d6"];
 const publicAsset = (path) => `${process.env.NEXT_PUBLIC_BASE_PATH || ""}${path}`;
+const contactMethods = [
+  { type: "email", label: "Email", detail: "abdulmomin24swe@gmail.com", href: "mailto:abdulmomin24swe@gmail.com" },
+  { type: "phone", label: "Phone", detail: "+880 1608-166322", href: "tel:+8801608166322" },
+  { type: "whatsapp", label: "WhatsApp", detail: "01906936472", href: "https://wa.me/8801906936472", external: true },
+  { type: "github", label: "GitHub", detail: "github.com/abdulmomin23", href: "https://github.com/abdulmomin23", external: true },
+  { type: "linkedin", label: "LinkedIn", detail: "Connect professionally", href: "https://www.linkedin.com/in/md-abdul-momin-070104220/", external: true },
+  { type: "facebook", label: "Facebook", detail: "Facebook profile", href: "https://www.facebook.com/md.abdulmomin.16", external: true },
+];
 
 function SocialIcon({ type }) {
+  if (type === "email") {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm0 3v9h16V8l-8 5.5L4 8Zm1.7-1 6.3 4.3L18.3 7H5.7Z" />
+      </svg>
+    );
+  }
   if (type === "github") {
     return (
       <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -93,6 +108,8 @@ export default function Home() {
   const [activeSection, setActiveSection] = useState("home");
   const [repoStatus, setRepoStatus] = useState("GitHub profile");
   const [theme, setTheme] = useState("light");
+  const [contactOpen, setContactOpen] = useState(false);
+  const contactDialogRef = useRef(null);
 
   useEffect(() => {
     const savedTheme = localStorage.getItem("portfolio-theme");
@@ -264,6 +281,17 @@ export default function Home() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!contactOpen) return;
+
+    const dialog = contactDialogRef.current;
+    if (dialog && !dialog.open) dialog.showModal();
+
+    return () => {
+      if (dialog?.open) dialog.close();
+    };
+  }, [contactOpen]);
+
   const closeMenu = () => setMenuOpen(false);
   const toggleTheme = () => {
     const nextTheme = theme === "light" ? "dark" : "light";
@@ -313,11 +341,72 @@ export default function Home() {
             <i><b /></i>
             <span className="theme-moon">☾</span>
           </button>
-          <a className="nav-action" href="mailto:abdulmomin24swe@gmail.com">
+          <button
+            className="nav-action"
+            type="button"
+            aria-haspopup="dialog"
+            aria-expanded={contactOpen}
+            aria-controls="contact-methods-dialog"
+            onClick={() => {
+              setMenuOpen(false);
+              setContactOpen(true);
+            }}
+          >
             <span>Let&apos;s talk</span><b>↗</b>
-          </a>
+          </button>
         </div>
       </header>
+
+      <dialog
+        ref={contactDialogRef}
+        className="contact-dialog"
+        id="contact-methods-dialog"
+        aria-labelledby="contact-dialog-title"
+        onClose={() => setContactOpen(false)}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") contactDialogRef.current?.close();
+        }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) contactDialogRef.current?.close();
+        }}
+      >
+        <div className="contact-dialog-content">
+          <div className="contact-dialog-header">
+            <div>
+              <p className="contact-dialog-kicker">Contact / Let&apos;s connect</p>
+              <h2 id="contact-dialog-title">Let&apos;s talk.</h2>
+              <p className="contact-dialog-description">Choose how you&apos;d like to get in touch.</p>
+            </div>
+            <button
+              className="contact-dialog-close"
+              type="button"
+              aria-label="Close contact options"
+              onClick={() => contactDialogRef.current?.close()}
+            >
+              ×
+            </button>
+          </div>
+          <ul className="contact-methods">
+            {contactMethods.map((method) => (
+              <li key={method.type}>
+                <a
+                  href={method.href}
+                  target={method.external ? "_blank" : undefined}
+                  rel={method.external ? "noreferrer" : undefined}
+                  onClick={() => contactDialogRef.current?.close()}
+                >
+                  <span className="contact-method-icon"><SocialIcon type={method.type} /></span>
+                  <span className={`contact-method-copy${method.type === "email" ? " contact-email-copy" : ""}`}>
+                    <strong>{method.label}</strong>
+                    <small>{method.detail}</small>
+                  </span>
+                  <b aria-hidden="true">↗</b>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </dialog>
 
       <main>
         <section className="hero" id="home">
