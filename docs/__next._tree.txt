@@ -1,3 +1,3 @@
-:HL["/My-Portfolio/_next/static/chunks/1ip9jkapc8n8q.css","style"]
+:HL["/My-Portfolio/_next/static/chunks/40wkm9sr2j9em.css","style"]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"hFa2mEO_LgC5XY-x6Iju2","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"HSIHJH1CDGv7jseM3gem8","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
