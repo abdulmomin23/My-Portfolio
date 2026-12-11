@@ -22,12 +22,12 @@ const orbitSkills = ["Python", "FastAPI", "Next.js", "TypeScript", "PostgreSQL",
 const birdColors = ["#f15b2a", "#d63384", "#4776e6", "#16a085", "#8f57d6"];
 const publicAsset = (path) => `${process.env.NEXT_PUBLIC_BASE_PATH || ""}${path}`;
 const contactMethods = [
-  { type: "email", label: "Email", detail: "abdulmomin24swe@gmail.com", href: "mailto:abdulmomin24swe@gmail.com" },
-  { type: "phone", label: "Phone", detail: "+880 1608-166322", href: "tel:+8801608166322" },
-  { type: "whatsapp", label: "WhatsApp", detail: "01906936472", href: "https://wa.me/8801906936472", external: true },
-  { type: "github", label: "GitHub", detail: "github.com/abdulmomin23", href: "https://github.com/abdulmomin23", external: true },
-  { type: "linkedin", label: "LinkedIn", detail: "Connect professionally", href: "https://www.linkedin.com/in/md-abdul-momin-070104220/", external: true },
-  { type: "facebook", label: "Facebook", detail: "Facebook profile", href: "https://www.facebook.com/md.abdulmomin.16", external: true },
+  { type: "email", label: "Email", href: "mailto:abdulmomin24swe@gmail.com" },
+  { type: "phone", label: "Phone", href: "tel:+8801608166322" },
+  { type: "whatsapp", label: "WhatsApp", href: "https://wa.me/8801906936472", external: true },
+  { type: "github", label: "GitHub", href: "https://github.com/abdulmomin23", external: true },
+  { type: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/in/md-abdul-momin-070104220/", external: true },
+  { type: "facebook", label: "Facebook", href: "https://www.facebook.com/md.abdulmomin.16", external: true },
 ];
 
 function SocialIcon({ type }) {
@@ -396,9 +396,8 @@ export default function Home() {
                   onClick={() => contactDialogRef.current?.close()}
                 >
                   <span className="contact-method-icon"><SocialIcon type={method.type} /></span>
-                  <span className={`contact-method-copy${method.type === "email" ? " contact-email-copy" : ""}`}>
+                  <span className="contact-method-copy">
                     <strong>{method.label}</strong>
-                    <small>{method.detail}</small>
                   </span>
                   <b aria-hidden="true">↗</b>
                 </a>
